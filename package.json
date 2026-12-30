@@ -2,12 +2,53 @@
   "name": "code-security-audit",
   "version": "1.8.1",
   "type": "module",
-  "description": "Offline multi-harness code-security-audit plugin & skill (zero runtime dependencies).",
+  "description": "离线代码安全与形式化审查插件 / Agent Skill（零运行时依赖、默认全离线）。覆盖多语言安全扫描、嵌入式/AUTOSAR/ISO 26262 规则、形式化审查、白盒验证、一键修复回滚、零信任防提示词注入与抗多智能体集体恶意审计，兼容 DSH、OpenClaw、Claude Code、Codex、Antigravity (agy) 与 OpenCode。",
   "main": "lib/index.js",
+  "author": "ZlHou",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZlHou/code-security-audit.git"
+  },
+  "homepage": "https://github.com/ZlHou/code-security-audit#readme",
+  "bugs": {
+    "url": "https://github.com/ZlHou/code-security-audit/issues"
+  },
+  "keywords": [
+    "antigravity-plugin",
+    "antigravity-skill",
+    "claude-code-plugin",
+    "claude-code-skill",
+    "codex-skill",
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "dsh-plugin",
+    "openclaw",
+    "openclaw-plugin",
+    "opencode-skill",
+    "code-security-audit",
+    "formal-verification",
+    "offline-security",
+    "multi-agent-security"
+  ],
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "openclaw.plugin.json",
+    ".claude-plugin/",
+    "adapters/",
+    "lib/",
+    "references/",
+    "rules/",
+    "scripts/"
+  ],
   "scripts": {
     "doctor": "python3 scripts/code_audit.py doctor",
     "scan": "python3 scripts/code_audit.py scan .",
-    "formal": "python3 scripts/code_audit.py formal ."
+    "formal": "python3 scripts/code_audit.py formal .",
+    "integrity": "python3 scripts/code_audit.py integrity --strict"
   },
   "dependencies": {},
   "engines": {
