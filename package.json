@@ -1,6 +1,6 @@
 {
   "name": "code-security-audit",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "type": "module",
   "description": "Offline multi-harness code-security-audit plugin & skill (zero runtime dependencies).",
   "main": "lib/index.js",

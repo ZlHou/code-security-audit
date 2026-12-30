@@ -1,11 +1,9 @@
 ---
 name: code-security-audit
-description: 离线代码安全与形式化审查（Code Security Audit）：在无外网环境下自动守护 vibe coding 全过程。每当用户要求编写、生成、修改、重构或修复代码（Python、C/C++、AUTOSAR/ADAS、JS/TS、Shell），以及进行代码审查、安全审查、漏洞扫描、白盒测试、注入验证或形式化审查时自动触发，在写后自动扫描、验证、修复并给出修改建议，兼容 DSH、Claude Code、Codex、OpenCode 与 agy。
-metadata:
-  version: 1.8.0
-  category: security-and-quality
+description: 离线代码安全与形式化审查（Code Security Audit）：在无外网环境下自动守护 vibe coding 全过程。每当用户要求编写、生成、修改、重构或修复代码（Python、C/C++、AUTOSAR/ADAS、JS/TS、Shell），以及进行代码审查、安全审查、漏洞扫描、白盒测试、注入验证或形式化审查时自动触发，在写后自动扫描、验证、修复并给出修改建议，兼容 DSH、OpenClaw、Claude Code、Codex、OpenCode 与 agy。
+metadata: {"version":"1.8.1","category":"security-and-quality","openclaw":{"requires":{"bins":["python3"]}}}
 ---
-# 离线代码安全与形式化审查（code-security-audit v1.8.0）
+# 离线代码安全与形式化审查（code-security-audit v1.8.1）
 
 在**完全离线 / 内网隔离（Air-Gapped）**环境下实现全自动的代码安全守护闭环：**写后即扫（Auto-Scan）→ 形式化审查（Formal Audit）→ 白盒验证（Verify）→ 修复与回滚（Fix）→ 对话协同（Co-Dev Handoff）**。
 

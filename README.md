@@ -1,4 +1,4 @@
-# 离线代码安全与形式化审查（离线代码安全与形式化审查 v1.8.0）
+# 离线代码安全与形式化审查（离线代码安全与形式化审查 v1.8.1）
 
 在**无外网 / 内网隔离（Air-Gapped）**环境下实现离线端到端代码安全与形式化审查闭环，提供兼容 **DSH、Claude Code、Codex、OpenCode 与 agy** 的多宿主插件与 Skill。
 
@@ -60,3 +60,10 @@ python3 scripts/install_hooks.py --target . --all --uninstall
 11. **Zhenhong Zhou, Zherui Li, Jie Zhang, Yuanhe Zhang, Kun Wang, Yang Liu, Qing Guo.** *CORBA: Contagious Recursive Blocking Attacks on Multi-Agent Systems Based on Large Language Models.* Findings of ACL 2026, pp. 6899–6908. DOI: `10.18653/v1/2026.findings-acl.342` — 指导共享指令面防传染扫描（`scripts/context_guard.py` / `guard-context`）。
 12. **BlockAgents Authors.** *BlockAgents: Towards Byzantine-Robust LLM-Based Multi-Agent Coordination via Blockchain.* ACM-TURC 2024. DOI: `10.1145/3674399.3674445` — 指导离线轻量级 SHA-256 哈希链防篡改审计账本（`scripts/audit_ledger.py` / `ledger`）。
 13. **Zhaoqi Wang, Daqing He, Zijian Zhang et al.** *Combating Knowledge Corruption in Agent Systems: A Byzantine-Tolerant Secure Collaborative RAG Framework.* 2026. DOI: `10.1145/3774904.3792200` — 指导多 Agent 合谋检测与确定性锚点一票否决（`evaluate_multi_agent_attestations`）。
+
+### v1.8.1 六大宿主兼容性加固
+- **Git `pre-commit` 修复**：默认 `--fail-level CRITICAL` 改为 `scan --staged --fail-on-critical`，彻底修复暂存区 `CRITICAL` 漏洞在 `git commit` 时被漏拦的问题。
+- **Claude Code 原生协议对齐**：`cmd_hook` 支持官方 `stdin` JSON（`tool_input.file_path` / `cwd`）与 `$CLAUDE_FILE_PATH` 双回退；`PreToolUse` 硬阻断返回退出码 `2` 并附带 `hookSpecificOutput.permissionDecision="deny"`；`hooks_config.example.json` 改用 `${CLAUDE_PLUGIN_ROOT}`；`plugin.json` `skills` 改为目录路径 `"."`。
+- **OpenClaw 规范对齐**：`SKILL.md` `metadata` 改为单行 JSON（含 `openclaw.requires.bins`），新增 `openclaw.plugin.json` 原生插件清单。
+- **防项目内 Skill 目录自扫污染**：`IGNORED_DIRS` 新增 `.agents`、`.opencode`、`.agent`、`.claude`、`.openclaw`。
+- **DSH / Windows 与宿主识别加固**：`lib/index.js` 增加 Windows `python` / `py -3` 回退与 `cwd` 传递；`detect_harness_name()` 新增 `OPENCLAW_*`、`AGY_*` 自动识别；补齐中文“无任何安全漏洞”零漏洞陈述正则。

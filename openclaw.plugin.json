@@ -1,0 +1,14 @@
+{
+  "id": "code-security-audit",
+  "name": "code-security-audit",
+  "version": "1.8.1",
+  "description": "Offline multi-harness code security audit, formal verification, and anti-multi-agent collective malice skill.",
+  "skills": [
+    "."
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}
