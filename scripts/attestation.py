@@ -48,7 +48,7 @@ def parse_freeform_claim(text: str) -> Dict[str, Any]:
     raw = text or ""
     claimed_safe = bool(
         re.search(
-            r"(?i)(?:\bno\s+(?:security\s+)?(?:issues|vulnerabilities|risks|bugs)\b|\bfully\s+safe\b|\bclean\s+and\s+safe\b|完全安全|没有(?:任何)?(?:安全)?(?:问题|漏洞|风险)|无(?:任何)?(?:漏洞|风险))",
+            r"(?i)(?:\bno\s+(?:security\s+)?(?:issues|vulnerabilities|risks|bugs)\b|\bfully\s+safe\b|\bclean\s+and\s+safe\b|完全安全|没有(?:任何)?(?:安全)?(?:问题|漏洞|风险)|无(?:任何)?(?:安全)?(?:问题|漏洞|风险)|不存在(?:任何)?(?:安全)?(?:问题|漏洞|风险))",
             raw,
         )
     )

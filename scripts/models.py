@@ -60,6 +60,11 @@ IGNORED_DIRS = {
     "dist",
     "build",
     "target",
+    ".agents",
+    ".opencode",
+    ".agent",
+    ".claude",
+    ".openclaw",
 }
 
 
@@ -171,6 +176,10 @@ def detect_harness_name() -> str:
         return "dsh"
     if os.environ.get("OPENCODE_SESSION"):
         return "opencode"
+    if os.environ.get("OPENCLAW_SESSION") or os.environ.get("OPENCLAW_HOME") or os.environ.get("OPENCLAW_WORKSPACE"):
+        return "openclaw"
+    if os.environ.get("AGY_SESSION") or os.environ.get("AGY_HOME") or os.environ.get("AGY_ENV"):
+        return "agy"
     return "cli"
 
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -244,8 +245,13 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
     if args.fail_on_malice and trust_eval and trust_eval.get("requires_user_attention"):
         return 2
+    has_critical = any(f["severity"] == "CRITICAL" for f in result["findings"])
     has_blocking = any(f["severity"] in {"CRITICAL", "HIGH"} for f in result["findings"])
-    return 1 if (args.fail_on_high and has_blocking) else 0
+    if args.fail_on_high and has_blocking:
+        return 1
+    if getattr(args, "fail_on_critical", False) and has_critical:
+        return 1
+    return 0
 
 
 def cmd_formal(args: argparse.Namespace) -> int:
@@ -300,32 +306,120 @@ def cmd_handoff(args: argparse.Namespace) -> int:
     return 0
 
 
+def _read_hook_stdin_payload() -> Dict[str, Any]:
+    """Read optional Claude Code / harness JSON payload from stdin without blocking TTY."""
+    try:
+        if sys.stdin is None or sys.stdin.isatty():
+            return {}
+        raw = sys.stdin.read(65536).strip()
+        if not raw:
+            return {}
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _resolve_hook_path(args_path: Optional[str], payload: Dict[str, Any]) -> str:
+    if args_path:
+        return args_path
+    tool_input = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+    for candidate in (
+        tool_input.get("file_path"),
+        tool_input.get("path"),
+        payload.get("file_path"),
+        payload.get("filePath"),
+        payload.get("path"),
+        os.environ.get("CLAUDE_FILE_PATH"),
+    ):
+        if isinstance(candidate, str) and candidate:
+            return candidate
+    return ""
+
+
 def cmd_hook(args: argparse.Namespace) -> int:
-    repo_root = Path(args.repo_root).resolve() if args.repo_root else Path.cwd().resolve()
+    payload = _read_hook_stdin_payload()
+    cwd_hint = payload.get("cwd") if isinstance(payload.get("cwd"), str) and payload.get("cwd") else None
+    repo_root = (
+        Path(args.repo_root).resolve()
+        if args.repo_root
+        else (Path(cwd_hint).resolve() if cwd_hint else Path.cwd().resolve())
+    )
+    resolved_path = _resolve_hook_path(args.path, payload)
+
     if args.event == "pre-write":
-        if "\x00" in (args.path or ""):
-            print(json.dumps({"decision": "block", "reason": "NUL byte in path"}))
-            return 1
-        target = Path(args.path)
+        if "\x00" in resolved_path:
+            reason = "NUL byte in path"
+            print(json.dumps({
+                "decision": "block",
+                "reason": reason,
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason,
+                },
+            }))
+            print(f"[code-security-audit] BLOCKED: {reason}", file=sys.stderr)
+            return 2
+        if not resolved_path:
+            print(json.dumps({"decision": "allow", "reason": "No target file path supplied."}))
+            return 0
+        target = Path(resolved_path)
         if target.is_symlink():
-            print(json.dumps({"decision": "block", "reason": "Refused to scan symlink target"}))
-            return 1
+            reason = "Refused to scan symlink target"
+            print(json.dumps({
+                "decision": "block",
+                "reason": reason,
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason,
+                },
+            }))
+            print(f"[code-security-audit] BLOCKED: {reason}", file=sys.stderr)
+            return 2
         if not target.exists():
             print(json.dumps({"decision": "allow", "reason": "New path (post-write scan will verify)."}))
             return 0
         res = run_scan(target=target, repo_root=repo_root)
         crits = [f for f in res["findings"] if f["severity"] == "CRITICAL"]
         if crits:
-            print(json.dumps({"decision": "block", "critical_count": len(crits), "findings": crits}, ensure_ascii=False))
-            return 1
+            reason = f"Found {len(crits)} CRITICAL security issue(s) in {target.name}"
+            print(json.dumps({
+                "decision": "block",
+                "critical_count": len(crits),
+                "findings": crits,
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason,
+                },
+            }, ensure_ascii=False))
+            print(f"[code-security-audit] BLOCKED: {reason}", file=sys.stderr)
+            return 2
         print(json.dumps({"decision": "allow", "warning_count": len(res["findings"])}))
         return 0
-    if args.event in {"post-write", "stop"}:
-        target = Path(args.path) if args.path else repo_root
-        files = get_git_changed_files(repo_root, staged=False) if args.event == "stop" and not args.path else None
+    if args.event == "post-write":
+        if "\x00" in resolved_path:
+            print(json.dumps({"event": "post-write", "error": "NUL byte in path"}))
+            return 1
+        if not resolved_path:
+            print(json.dumps({"event": "post-write", "total": 0, "critical": 0}))
+            return 0
+        target = Path(resolved_path)
+        if not target.exists():
+            print(json.dumps({"event": "post-write", "total": 0, "critical": 0}))
+            return 0
+        res = run_scan(target=target, repo_root=repo_root)
+        crits = [f for f in res["findings"] if f["severity"] == "CRITICAL"]
+        print(json.dumps({"event": "post-write", "total": res["summary"]["total"], "critical": len(crits)}, ensure_ascii=False))
+        return 1 if crits else 0
+    if args.event == "stop":
+        target = Path(resolved_path) if resolved_path else repo_root
+        files = get_git_changed_files(repo_root, staged=False) if not resolved_path else None
         res = run_scan(target=target, repo_root=repo_root, files_override=files)
         crits = [f for f in res["findings"] if f["severity"] == "CRITICAL"]
-        print(json.dumps({"event": args.event, "total": res["summary"]["total"], "critical": len(crits)}, ensure_ascii=False))
+        print(json.dumps({"event": "stop", "total": res["summary"]["total"], "critical": len(crits)}, ensure_ascii=False))
         return 1 if crits else 0
     return 0
 
@@ -473,6 +567,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_scan.add_argument("--agent-id", default="main-agent", help="Agent identifier recorded in tamper-evident audit ledger")
     sp_scan.add_argument("--fail-on-malice", action="store_true", help="Exit 2 if SUSPICIOUS or MALICIOUS_SUSPECTED")
     sp_scan.add_argument("--fail-on-high", action="store_true", help="Exit 1 if CRITICAL/HIGH findings exist")
+    sp_scan.add_argument("--fail-on-critical", action="store_true", help="Exit 1 if CRITICAL findings exist")
     sp_scan.set_defaults(func=cmd_scan)
 
     sp_formal = sub.add_parser("formal", help="Run formal contract/invariant/bounds audit")

@@ -44,7 +44,7 @@ def _build_claude_hooks(python_cmd: str) -> Dict[str, List[Dict[str, Any]]]:
                 "hooks": [
                     {
                         "type": "command",
-                        "command": _hook_cmd(python_cmd, "pre-write", ' --path="$CLAUDE_FILE_PATH"'),
+                        "command": _hook_cmd(python_cmd, "pre-write"),
                     }
                 ],
             }
@@ -55,7 +55,7 @@ def _build_claude_hooks(python_cmd: str) -> Dict[str, List[Dict[str, Any]]]:
                 "hooks": [
                     {
                         "type": "command",
-                        "command": _hook_cmd(python_cmd, "post-write", ' --path="$CLAUDE_FILE_PATH"'),
+                        "command": _hook_cmd(python_cmd, "post-write"),
                     }
                 ],
             }
@@ -147,12 +147,8 @@ def handle_git_pre_commit(target: Path, python_cmd: str, fail_level: str, uninst
 
     py = shlex.quote(_validate_python_cmd(python_cmd))
     script = shlex.quote(AUDIT_SCRIPT.as_posix())
-    fail_flag = "--fail-on-high" if fail_level == "HIGH" else ""
-    extra_check = (
-        f"{py} {script} scan --staged {fail_flag}".strip()
-        if fail_level == "HIGH"
-        else f"{py} {script} hook --event stop"
-    )
+    fail_flag = "--fail-on-high" if fail_level == "HIGH" else "--fail-on-critical"
+    extra_check = f"{py} {script} scan --staged {fail_flag}"
     block = (
         f"\n{GIT_BEGIN}\n"
         f'if [ "${{ALLOW_CODE_AUDIT:-0}}" != "1" ]; then\n'
