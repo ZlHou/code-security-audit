@@ -1,0 +1,16 @@
+{
+  "name": "code-security-audit",
+  "version": "1.8.0",
+  "type": "module",
+  "description": "Offline multi-harness code-security-audit plugin & skill (zero runtime dependencies).",
+  "main": "lib/index.js",
+  "scripts": {
+    "doctor": "python3 scripts/code_audit.py doctor",
+    "scan": "python3 scripts/code_audit.py scan .",
+    "formal": "python3 scripts/code_audit.py formal ."
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18"
+  }
+}

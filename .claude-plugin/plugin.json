@@ -1,0 +1,21 @@
+{
+  "name": "code-security-audit",
+  "version": "1.8.0",
+  "description": "离线代码安全与形式化审查（离线代码安全与形式化审查）：在无外网环境下实现代码审查、安全扫描、白盒测试/注入验证、形式化审查、一键修复与主 Agent 协作闭环，兼容 DSH、Claude Code、Codex、OpenCode 与 agy。",
+  "author": {
+    "name": "Local Security Engineering"
+  },
+  "license": "MIT",
+  "skills": [
+    "./SKILL.md"
+  ],
+  "hooks": "./adapters/claude-code/hooks_config.example.json",
+  "keywords": [
+    "code-security-audit",
+    "offline",
+    "security-review",
+    "formal-verification",
+    "whitebox-testing",
+    "multi-harness"
+  ]
+}
