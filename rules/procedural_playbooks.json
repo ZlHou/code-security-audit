@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.7.0",
+  "description": "Offline Procedural Knowledge Playbooks for repository-level vulnerability remediation (inspired by Lingxi PACMSE 2026 & LIVA IEEE TDSC 2026).",
+  "playbooks": {
+    "CWE-78": {
+      "name": "OS Command Injection Remediation Playbook",
+      "steps": [
+        "1. Trace all callers passing dynamic arguments into subprocess/os.system/system() across the repository.",
+        "2. Replace shell string interpolation with explicit argv list and shell=False (Python) or execve/posix_spawn (C).",
+        "3. Validate dynamic arguments against a strict character allowlist (reject ';', '|', '&', '$', '`').",
+        "4. Verify with `code_audit.py verify --run-safe` and unit tests confirming shell metacharacters are treated as literal data."
+      ]
+    },
+    "CWE-89": {
+      "name": "SQL Injection Remediation Playbook",
+      "steps": [
+        "1. Locate all database cursor `.execute()` / query builder call sites in the module.",
+        "2. Replace f-strings, `%`, `.format()`, and string concatenation with parameterized placeholders (`?` or `%s`).",
+        "3. For dynamic identifiers (table/column names), map user input through a strict static allowlist dict.",
+        "4. Add a regression test passing `' OR '1'='1` and verify no unauthorized rows are returned."
+      ]
+    },
+    "CWE-120": {
+      "name": "Embedded / C Buffer Overflow Remediation Playbook",
+      "steps": [
+        "1. Identify destination buffer declaration and exact byte capacity (`sizeof(dst)`).",
+        "2. Replace `gets`/`strcpy`/`strcat`/`sprintf` with `fgets`/`strncpy`+NUL-terminator/`snprintf`, or guard `memcpy` with `if (len <= sizeof(dst))`.",
+        "3. In AUTOSAR/CAN/UDS handlers, validate `SduLength`/`DLC` against protocol max length and report out-of-range via `Det_ReportError()`.",
+        "4. Re-run `code_audit.py formal` (and `cbmc --bounds-check` if available offline) to confirm bounded access."
+      ]
+    },
+    "CWE-502": {
+      "name": "Unsafe Deserialization Remediation Playbook",
+      "steps": [
+        "1. Replace `yaml.load()` with `yaml.safe_load()`; eliminate `pickle.loads()` on untrusted inputs.",
+        "2. For structured vehicle/service payloads, enforce schema-validated JSON or Protobuf with explicit max byte-length checks.",
+        "3. Verify malformed or tag-injected payloads raise a handled parse exception without executing code."
+      ]
+    },
+    "CWE-798": {
+      "name": "Hardcoded Credential / Diagnostic Key Remediation Playbook",
+      "steps": [
+        "1. Remove literal passwords, tokens, PEM keys, or UDS/SecOC keys from source files.",
+        "2. Load runtime secrets from environment variables, mounted secret files, or HSM/SHE hardware keystores (ECU).",
+        "3. Rotate any credential that was ever committed to Git history and add a baseline/secret check in pre-commit."
+      ]
+    },
+    "DEFAULT": {
+      "name": "General Repository-Level Secure Remediation Playbook",
+      "steps": [
+        "1. Inspect the enclosing function and callers to understand security invariants and threat boundaries.",
+        "2. Apply the minimal root-cause fix rather than suppressing the warning.",
+        "3. Re-run `code_audit.py scan` and `code_audit.py mutate` to verify zero regression and mutant kill rate."
+      ]
+    }
+  }
+}

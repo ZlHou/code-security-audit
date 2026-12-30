@@ -1,0 +1,344 @@
+{
+  "schema_version": "1.1.0",
+  "pack_name": "embedded-and-automotive",
+  "description": "Embedded C/C++, AUTOSAR, ADAS, CAN/UDS, Green Hills, ISO 26262, and ISO/SAE 21434 aligned offline rules.",
+  "rules": [
+    {
+      "id": "EMB-C-001",
+      "category": "code-review",
+      "cwe": "CWE-676",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Dynamic heap allocation in embedded/ECU code (MISRA-C Rule 21.3)",
+      "description": "malloc/calloc/realloc/free can introduce heap fragmentation, nondeterministic latency, or allocation failure in safety-critical ECU firmware.",
+      "pattern": "\\b(?:malloc|calloc|realloc|free)\\s*\\(",
+      "remediation": "Replace with statically allocated buffers or fixed-size deterministic memory pools.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-002",
+      "category": "code-review",
+      "cwe": "CWE-758",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Process termination call forbidden in ECU firmware (MISRA-C Rule 21.8)",
+      "description": "abort(), exit(), _Exit(), or atexit() violate embedded lifecycle control and can leave actuators or buses in unsafe states.",
+      "pattern": "\\b(?:abort|exit|_Exit|atexit|quick_exit)\\s*\\(",
+      "remediation": "Transition to a defined safe state and report via Det_ReportError() / Dem_SetEventStatus() or controlled MCU reset.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-003",
+      "category": "code-review",
+      "cwe": "CWE-676",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Standard I/O usage in embedded module (MISRA-C Rule 21.6)",
+      "description": "stdio calls (printf/scanf/fopen/fprintf) add heavy stack/ROM overhead and may block real-time tasks.",
+      "pattern": "\\b(?:printf|scanf|sscanf|fopen|fclose|fread|fwrite)\\s*\\(",
+      "remediation": "Remove in production builds or gate behind debug macros using lightweight ring-buffer/DLT/UART logging.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-004",
+      "category": "code-review",
+      "cwe": "CWE-457",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Non-local jump via setjmp/longjmp (MISRA-C Rule 21.4)",
+      "description": "setjmp/longjmp bypasses normal stack unwinding and deterministic state cleanup.",
+      "pattern": "\\b(?:setjmp|longjmp)\\s*\\(",
+      "remediation": "Replace with explicit status return codes (Std_ReturnType) and structured error handling.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-005",
+      "category": "security",
+      "cwe": "CWE-704",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Unsafe cast removing const/volatile qualifier (MISRA-C Rule 11.8)",
+      "description": "Casting away const or volatile can break hardware register visibility or allow unintended writes to ROM/flash data.",
+      "pattern": "\\(\\s*(?!const\\b)(?!volatile\\b)[A-Za-z_][A-Za-z0-9_]*\\s*\\*\\s*\\)\\s*(?:&\\s*)?(?:const_|vol_|k_[A-Za-z0-9_]+|REG_[A-Za-z0-9_]+)",
+      "remediation": "Preserve const and volatile qualifiers through the pointer type instead of casting them away.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-006",
+      "category": "formal",
+      "cwe": "CWE-682",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Direct floating-point equality comparison (MISRA-C / ADAS control)",
+      "description": "Exact == or != comparison on floating-point literals is brittle due to IEEE-754 rounding error in control loops.",
+      "pattern": "(?:==|!=)\\s*[-+]?\\d+\\.\\d+[fF]?\\b|[-+]?\\d+\\.\\d+[fF]?\\s*(?:==|!=)",
+      "remediation": "Compare using an explicit tolerance band: fabsf(a - b) < EPSILON.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-007",
+      "category": "code-review",
+      "cwe": "CWE-758",
+      "severity": "LOW",
+      "confidence": "HIGH",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Structured control flow violation via goto (MISRA-C Rule 15.1)",
+      "description": "goto reduces readability and complicates formal control-flow verification in ISO 26262 modules.",
+      "pattern": "^\\s*goto\\s+[A-Za-z_][A-Za-z0-9_]*\\s*;",
+      "remediation": "Refactor into structured loops, early returns (if permitted by team guideline), or helper functions.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-008",
+      "category": "code-review",
+      "cwe": "CWE-758",
+      "severity": "LOW",
+      "confidence": "HIGH",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Inline assembly requires safety justification (MISRA-C Dir 4.3)",
+      "description": "Inline asm blocks (including Green Hills / GCC extensions) bypass compiler type checking and static analysis.",
+      "pattern": "\\b(?:__asm__|__asm|asm)\\s*(?:volatile\\s*)?\\(",
+      "remediation": "Isolate assembly inside dedicated HAL/MCAL modules with documented hardware rationale and review sign-off.",
+      "autofix_kind": null
+    },
+    {
+      "id": "EMB-C-009",
+      "category": "code-review",
+      "cwe": "CWE-835",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Potential unbounded hardware polling loop (ISO 26262 / Watchdog)",
+      "description": "while(1) or for(;;) loops without an explicit timeout counter or watchdog service risk ECU hang/reset.",
+      "pattern": "^\\s*(?:while\\s*\\(\\s*(?:1|true|TRUE)\\s*\\)|for\\s*\\(\\s*;\\s*;\\s*\\))",
+      "remediation": "Add a deterministic retry/timeout counter or ensure watchdog servicing (WdgM_CheckpointReached) inside the loop.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-001",
+      "category": "security",
+      "cwe": "CWE-252",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Unchecked AUTOSAR communication/diagnostic return value",
+      "description": "Calling Rte_Read/Rte_Write/Can_Write/CanIf_Transmit/Com_SendSignal/Dem_SetEventStatus as a standalone statement ignores E_NOT_OK failures.",
+      "pattern": "^\\s*(?:Rte_Read_|Rte_Write_|Rte_Call_|Can_Write|CanIf_Transmit|Com_SendSignal|Dem_SetEventStatus|Dcm_)[A-Za-z0-9_]*\\s*\\(",
+      "remediation": "Capture Std_ReturnType and handle != E_OK with fault reporting (Det_ReportError / Dem_SetEventStatus).",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-002",
+      "category": "security",
+      "cwe": "CWE-190",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Potential unsafe bit-shift >= 32 on CAN signal packing/unpacking",
+      "description": "Shifting a 32-bit integer by 32 or more bits is undefined behavior (CERT C INT34-C) and corrupts CAN/PDU frames.",
+      "pattern": "(?:<<|>>)\\s*(?:3[2-9]|[4-9]\\d|\\d{3,})\\b",
+      "remediation": "Use explicit uint64_t casts when shifting >= 32 bits and validate bit offsets against signal length.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-003",
+      "category": "security",
+      "cwe": "CWE-120",
+      "severity": "CRITICAL",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "memcpy using raw variable length from PDU/CAN/SduLength without visible bound guard",
+      "description": "Copying bytes using external SduLength/dlc/dataLen without checking destination buffer capacity risks buffer overflow (ISO/SAE 21434).",
+      "pattern": "\\bmemcpy\\s*\\([^,]+,[^,]+,[^)]*(?:SduLength|dlc|DLC|dataLen|msgLen|rxLen|payloadLen)\\b",
+      "remediation": "Explicitly validate length <= sizeof(dst_buf) (or clamp via MIN) before calling memcpy().",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-004",
+      "category": "security",
+      "cwe": "CWE-798",
+      "severity": "CRITICAL",
+      "confidence": "HIGH",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Hardcoded UDS/SecOC diagnostic key or seed-key secret (ISO/SAE 21434)",
+      "description": "Static SecOC/UDS SecurityAccess (0x27) keys or magic seeds in source compromise ECU authentication.",
+      "pattern": "(?i)\\b(?:secoc_key|uds_key|diag_key|security_access_key|seed_key|ecu_secret|can_auth_key)\\b\\s*(?:\\[\\d*\\])?\\s*=",
+      "remediation": "Store keys in HSM/SHE secure hardware storage; never embed static diagnostic keys in C source.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-005",
+      "category": "security",
+      "cwe": "CWE-306",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Potential diagnostic SecurityAccess bypass pattern",
+      "description": "Comparing diagnostic key directly to seed or zero literal weakens UDS 0x27 access control.",
+      "pattern": "(?i)(?:key\\s*==\\s*seed|seed\\s*==\\s*key|security_level\\s*==\\s*0\\s*&&.*unlock)",
+      "remediation": "Implement proper challenge-response verification using approved cryptographic algorithms inside HSM.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-006",
+      "category": "code-review",
+      "cwe": "CWE-754",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Unchecked division by variable in embedded control logic",
+      "description": "Dividing by potentially zero sensor/CAN signals causes undefined behavior or MCU trap in fixed-point/float ADAS control.",
+      "pattern": "\\b(?:speed|accel|ratio|denom|divisor|dt|delta_t|wheel_speed|torque)\\s*\\)\\s*/|/\\s*(?:dt|delta_t|denom|divisor)\\b",
+      "remediation": "Guard denominator with explicit minimum threshold check (e.g., if (fabsf(dt) > EPSILON)) before division.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-PY-001",
+      "category": "security",
+      "cwe": "CWE-295",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "languages": [
+        "python"
+      ],
+      "title": "MQTT TLS verification disabled (automotive telemetry)",
+      "description": "tls_insecure_set(True) disables broker hostname verification and exposes vehicle telemetry/commands to MitM attacks.",
+      "pattern": "\\.tls_insecure_set\\s*\\(\\s*True\\s*\\)",
+      "remediation": "Set tls_insecure_set(False) and configure a valid CA certificate for the MQTT broker.",
+      "autofix_kind": "py_mqtt_tls_secure"
+    },
+    {
+      "id": "AUTO-PY-002",
+      "category": "security",
+      "cwe": "CWE-20",
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "languages": [
+        "python"
+      ],
+      "title": "Protobuf payload deserialization without explicit size check",
+      "description": "Calling ParseFromString() directly on untrusted CAN/cloud payloads without enforcing a max frame/message size risks memory exhaustion.",
+      "pattern": "\\.ParseFromString\\s*\\(",
+      "remediation": "Validate len(payload) <= MAX_PAYLOAD_BYTES and catch DecodeError before processing fields.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-PY-003",
+      "category": "security",
+      "cwe": "CWE-319",
+      "severity": "LOW",
+      "confidence": "MEDIUM",
+      "languages": [
+        "python"
+      ],
+      "title": "Unencrypted plaintext MQTT broker port 1883 configured",
+      "description": "Plaintext MQTT port 1883 transmits vehicle fault-detection or telemetry data without TLS encryption.",
+      "pattern": "(?i)(?:mqtt.*1883|connect\\s*\\([^)]*,\\s*1883\\b)",
+      "remediation": "Use MQTT over TLS (port 8883) with mutual TLS authentication where supported.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-007",
+      "category": "security",
+      "cwe": "CWE-306",
+      "owasp_2025": "A07:2025",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "UDS critical diagnostic service handler (0x10/0x11/0x27/0x31) requires session & auth check",
+      "description": "ISO 14229 UDS reset, SecurityAccess (0x27), or RoutineControl (0x31) handlers must enforce active diagnostic session and authentication state (ISO/SAE 21434).",
+      "pattern": "(?i)case\\s+0x(?:10|11|27|2E|31|34|36|37)\\s*:",
+      "remediation": "Verify vehicle speed/state preconditions, active diagnostic session, and authenticated security level before executing service.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-008",
+      "category": "security",
+      "cwe": "CWE-319",
+      "owasp_2025": "A04:2025",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp",
+        "python"
+      ],
+      "title": "DoIP/SOME-IP diagnostic or service port referenced without TLS/DTLS indicator",
+      "description": "ISO 13400 DoIP (TCP/UDP 13400) or SOME/IP exposed over vehicle Ethernet without encryption enables spoofing and MitM attacks.",
+      "pattern": "(?i)(?:DOIP_PORT\\s*=?\\s*13400|someip.*13400|port\\s*[:=]\\s*13400\\b)",
+      "remediation": "Use DoIP over TLS (port 3496) or IPsec/MACsec protection on automotive Ethernet links.",
+      "autofix_kind": null
+    },
+    {
+      "id": "AUTO-C-009",
+      "category": "security",
+      "cwe": "CWE-476",
+      "owasp_2025": "A10:2025",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "title": "Unchecked pointer from diagnostic/RTOS/HAL lookup (CWE-476 Top 25 #13)",
+      "description": "NULL pointer dereference jumped +8 places to #13 in CWE Top 25 (2025). Always check returned pointers before dereferencing.",
+      "pattern": "\\b(?:Rte_IRead_|Rte_Pim_|Dcm_GetVin|malloc|calloc|fopen)\\s*\\([^;]*\\)\\s*->",
+      "remediation": "Assign returned pointer to a variable and explicitly guard `if (ptr != NULL)` before member access.",
+      "autofix_kind": null
+    }
+  ]
+}

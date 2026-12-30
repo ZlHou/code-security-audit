@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.1.0",
+  "description": "Curated offline sample advisory database for A03:2025 Software Supply Chain checks. Extend locally with internal NVD/OSV JSON dumps.",
+  "advisories": [
+    {
+      "ecosystem": "pypi",
+      "package": "pyyaml",
+      "affected_below": "5.4",
+      "cve": "CVE-2020-14343",
+      "severity": "CRITICAL",
+      "summary": "Arbitrary code execution via unsafe yaml.load() in PyYAML < 5.4."
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "requests",
+      "affected_below": "2.31.0",
+      "cve": "CVE-2023-32681",
+      "severity": "MEDIUM",
+      "summary": "Unintended leak of Proxy-Authorization header on redirects."
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "urllib3",
+      "affected_below": "2.0.7",
+      "cve": "CVE-2023-45803",
+      "severity": "MEDIUM",
+      "summary": "Request body not stripped after redirect from 303 status."
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "cryptography",
+      "affected_below": "41.0.6",
+      "cve": "CVE-2023-49083",
+      "severity": "HIGH",
+      "summary": "NULL pointer dereference when loading PKCS7 certificates."
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "protobuf",
+      "affected_below": "3.18.3",
+      "cve": "CVE-2022-1941",
+      "severity": "HIGH",
+      "summary": "Denial of service parsing untrusted MessageSet payloads."
+    },
+    {
+      "ecosystem": "npm",
+      "package": "lodash",
+      "affected_below": "4.17.21",
+      "cve": "CVE-2021-23337",
+      "severity": "HIGH",
+      "summary": "Command injection / prototype pollution in older lodash releases."
+    },
+    {
+      "ecosystem": "npm",
+      "package": "axios",
+      "affected_below": "1.6.0",
+      "cve": "CVE-2023-45857",
+      "severity": "MEDIUM",
+      "summary": "Exposure of XSRF-TOKEN cookie across origins."
+    }
+  ]
+}
